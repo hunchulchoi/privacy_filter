@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+openpyxl>=3.1
+msoffcrypto-tool>=5.4
+xlrd>=2.0,<2.1
+python-multipart>=0.0.9
+pytest>=8.0

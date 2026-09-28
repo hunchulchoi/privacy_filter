@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>엑셀 개인정보 가명 변환</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --txt:#1c1e21; --sub:#6b7280;
+          --accent:#2563eb; --ok:#059669; --warn:#d97706; --err:#dc2626; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+         background:var(--bg); color:var(--txt); padding:32px 16px; }
+  .wrap { max-width:960px; margin:0 auto; }
+  h1 { font-size:22px; font-weight:700; }
+  .desc { color:var(--sub); font-size:13px; margin-top:6px; line-height:1.6; }
+  .notice { background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:10px 14px;
+            font-size:12.5px; color:#92400e; margin-top:12px; line-height:1.6; }
+  .drop { margin-top:20px; border:2px dashed #cbd5e1; border-radius:12px; background:var(--card);
+          padding:36px 20px; text-align:center; cursor:pointer; transition:.15s; }
+  .drop:hover,.drop.over { border-color:var(--accent); background:#eff6ff; }
+  .drop b { color:var(--accent); }
+  .drop small { display:block; color:var(--sub); margin-top:6px; font-size:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+          padding:16px 18px; margin-top:14px; }
+  .fhead { display:flex; align-items:center; gap:10px; }
+  .fname { font-weight:600; font-size:14px; word-break:break-all; }
+  .fsize { color:var(--sub); font-size:12px; }
+  .badge { font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+  .b-check,.b-trans { background:#eff6ff; color:var(--accent); }
+  .b-need { background:#fef3c7; color:var(--warn); }
+  .b-ready { background:#ecfdf5; color:var(--ok); }
+  .b-done { background:#ecfdf5; color:var(--ok); }
+  .b-fail { background:#fef2f2; color:var(--err); }
+  .spacer { flex:1; }
+  .msg { font-size:12.5px; color:var(--sub); margin-top:6px; }
+  .msg.err { color:var(--err); }
+  .row { display:flex; gap:8px; margin-top:10px; align-items:center; flex-wrap:wrap; }
+  input[type=password],input[type=number],select { padding:7px 10px; border:1px solid var(--line);
+    border-radius:7px; font-size:13px; font-family:inherit; background:#fff; }
+  button { padding:7px 14px; border-radius:7px; border:1px solid var(--line); background:#fff;
+           font-size:13px; cursor:pointer; font-family:inherit; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button.primary:hover { background:#1d4ed8; }
+  button.danger { color:var(--err); }
+  button:disabled { opacity:.5; cursor:default; }
+  .sheet { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
+  .sheet h4 { font-size:13.5px; margin-bottom:8px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  th { text-align:left; color:var(--sub); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:6px 8px; border-bottom:1px solid #f0f1f3; vertical-align:top; }
+  .score { font-size:11px; color:var(--sub); }
+  .tag-rec { color:var(--ok); font-weight:600; }
+  .tag-rev { color:var(--warn); font-weight:600; }
+  .tag-amb { color:var(--err); font-weight:600; }
+  .preview { background:#f8fafc; border:1px solid var(--line); border-radius:8px;
+             padding:10px 12px; margin-top:10px; font-size:12.5px; }
+  .preview .chip { display:inline-block; background:#e2e8f0; border-radius:5px;
+                   padding:2px 8px; margin:2px 4px 2px 0; font-family:monospace; }
+  .actions { display:flex; gap:8px; margin-top:22px; }
+  .actions .primary { padding:10px 20px; font-size:14px; }
+  .muted { color:var(--sub); font-size:12px; }
+  .del { font-size:11px; color:var(--sub); padding:4px 8px; }
+  .del:hover { color:var(--err); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>엑셀 개인정보 가명 변환</h1>
+  <p class="desc">엑셀 파일의 상호명·이름·주소·전화번호·이메일을 알아보기 쉬운 가명으로 바꿔 줍니다.
+     원본 파일, 암호, 변환 매핑은 작업 종료 후 보관하지 않습니다. (가명 변환이며 완전한 익명화를 보장하지 않습니다)</p>
+  <div class="notice">지원 형식: .xlsx · .xls (결과는 항상 .xlsx) ｜ 파일당 최대 20MB, 작업당 최대 20개/100MB<br>
+     암호로 보호된 .xlsx는 암호 입력 후 처리됩니다. 암호화된 .xls는 지원하지 않습니다.</div>
+
+  <div class="drop" id="drop">
+    <b>엑셀 파일을 선택하거나 여기에 끌어 놓으세요</b>
+    <small>여러 파일을 한 번에 올릴 수 있습니다</small>
+    <input type="file" id="fileInput" multiple accept=".xlsx,.xls" style="display:none">
+  </div>
+
+  <div id="fileList"></div>
+
+  <div class="actions" id="actions" style="display:none">
+    <button class="primary" id="btnTransform">선택된 파일 모두 변환</button>
+    <button id="btnZip" style="display:none">완료 결과 ZIP 다운로드</button>
+    <div class="spacer"></div>
+    <button id="btnReset" class="danger">새 작업 시작</button>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let jobId = null;
+const fileState = {};  // fid -> {analysis, selections, preview, open}
+
+async function api(path, opts={}) {
+  const r = await fetch(path, opts);
+  if (!r.ok) {
+    let msg = "요청 실패";
+    try { msg = (await r.json()).detail || msg; } catch(e) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+async function ensureJob() {
+  if (!jobId) jobId = (await api("/api/jobs", {method:"POST"})).job_id;
+}
+
+const badgeClass = s => ({checking:"b-check",need_password:"b-need",need_columns:"b-need",
+  ready:"b-ready",transforming:"b-trans",done:"b-done",failed:"b-fail"})[s] || "b-check";
+
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function js(s){ return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'"); }
+function fmtSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+"MB" : Math.ceil(n/1024)+"KB"; }
+
+// ---------- 업로드 ----------
+$("#drop").onclick = () => $("#fileInput").click();
+$("#fileInput").onchange = e => uploadFiles([...e.target.files]);
+$("#drop").ondragover = e => { e.preventDefault(); e.target.classList.add("over"); };
+$("#drop").ondragleave = e => e.target.classList.remove("over");
+$("#drop").ondrop = e => { e.preventDefault(); e.currentTarget.classList.remove("over");
+  uploadFiles([...e.dataTransfer.files]); };
+
+async function uploadFiles(files) {
+  if (!files.length) return;
+  await ensureJob();
+  const fd = new FormData();
+  files.forEach(f => fd.append("files", f));
+  const res = await api(`/api/jobs/${jobId}/files`, {method:"POST", body:fd});
+  for (const f of res.files) {
+    if (f.error) { alert(f.name + ": " + f.error); continue; }
+    fileState[f.id] = {view:f, open:f.status==="need_columns"};
+  }
+  render();
+  for (const f of res.files) if (f.id && f.status==="need_columns") loadAnalysis(f.id);
+}
+
+async function refreshStatus() {
+  if (!jobId) return;
+  const j = await api(`/api/jobs/${jobId}`);
+  for (const f of j.files) {
+    fileState[f.id] = fileState[f.id] || {};
+    fileState[f.id].view = f;
+  }
+  render();
+}
+
+// ---------- 렌더링 ----------
+function render() {
+  const list = $("#fileList");
+  list.innerHTML = "";
+  const views = Object.values(fileState).map(s=>s.view).filter(Boolean);
+  $("#actions").style.display = views.length ? "flex" : "none";
+  $("#btnZip").style.display = views.filter(v=>v.status==="done").length>=2 ? "" : "none";
+  $("#btnTransform").disabled = !views.some(v=>v.status==="ready");
+
+  for (const v of views) list.appendChild(renderFile(v));
+}
+
+function renderFile(v) {
+  const st = fileState[v.id];
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="fhead">
+      <span class="badge ${badgeClass(v.status)}">${v.status_label}</span>
+      <span class="fname">${esc(v.name)}</span>
+      <span class="fsize">${fmtSize(v.size)}</span>
+      <div class="spacer"></div>
+      ${v.status==="done" ? `<button class="primary" onclick="dl('${v.id}')">다운로드</button>` : ""}
+      ${["need_columns","need_password","failed"].includes(v.status) ?
+        `<button class="del" onclick="delFile('${v.id}')">제거</button>` : ""}
+    </div>
+    ${v.message ? `<div class="msg ${v.status==="failed"?"err":""}">${esc(v.message)}</div>` : ""}
+    ${v.stats ? `<div class="msg">변환 ${v.stats.transformed}건 · 건너뜀 ${v.stats.skipped}건 → ${esc(v.result_name||"")}</div>` : ""}
+  `;
+  if (v.status === "need_password") {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<input type="password" placeholder="파일 암호" id="pw-${v.id}">
+      <button class="primary" onclick="submitPw('${v.id}')">확인</button>`;
+    card.appendChild(row);
+  }
+  if (v.status === "need_columns" || (v.status==="ready" && st.open)) {
+    const btn = document.createElement("div");
+    btn.className = "row";
+    btn.innerHTML = `<button onclick="togglePanel('${v.id}')">${st.open?"열 설정 닫기":"열 확인하기"}</button>`;
+    card.appendChild(btn);
+    if (st.open) {
+      const panel = document.createElement("div");
+      panel.id = "panel-"+v.id;
+      panel.innerHTML = st.analysis ? renderAnalysis(v, st) : `<div class="msg">분석 중…</div>`;
+      card.appendChild(panel);
+    }
+  }
+  if (v.status === "ready") {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<span class="muted">선택한 열이 확정되었습니다.</span>
+      <button onclick="unconfirm('${v.id}')">열 다시 선택</button>`;
+    card.appendChild(row);
+  }
+  return card;
+}
+
+function renderAnalysis(v, st) {
+  const labels = st.analysis.field_labels;
+  let html = "";
+  for (const sh of st.analysis.sheets) {
+    const sel = (st.selections && st.selections[sh.name]) || {header_row: sh.header_row, columns: {}};
+    html += `<div class="sheet"><h4>시트: ${esc(sh.name)} <span class="muted">(${sh.max_row}행)</span></h4>
+      <div class="row"><label class="muted">헤더 행
+        <input type="number" min="1" max="${sh.max_row}" value="${sel.header_row}" style="width:70px"
+          onchange="setHeaderRow('${v.id}','${js(sh.name)}',this.value)"></label></div>
+      <table><tr><th style="width:50px">열</th><th>헤더</th><th style="width:110px">필드 유형</th>
+        <th>자동 선별 근거</th></tr>`;
+    for (const c of sh.columns) {
+      const top = c.scores[0];
+      const chosen = sel.columns[String(c.index)] ??
+        (top && top.status==="recommend" ? top.type : "");
+      const reason = c.scores.filter(s=>s.status!=="none")
+        .map(s=>`<div class="score">[${s.label}] ${s.score} · ${s.reason}</div>`).join("");
+      html += `<tr>
+        <td>${c.letter}</td><td>${esc(c.header||"(빈 헤더)")}</td>
+        <td><select onchange="setCol('${v.id}','${js(sh.name)}',${c.index},this.value)">
+          <option value="">변환 안 함</option>
+          ${Object.entries(labels).map(([k,l])=>
+            `<option value="${k}" ${k===chosen?"selected":""}>${l}</option>`).join("")}
+        </select></td>
+        <td>${reason || '<span class="score">추천 없음</span>'}
+            ${c.ambiguous?'<div class="tag-amb score">모호함 — 직접 선택하세요</div>':''}
+            ${top&&top.status==="review"?'<div class="tag-rev score">검토 필요</div>':''}
+            ${top&&top.status==="recommend"?'<div class="tag-rec score">추천</div>':''}</td>
+      </tr>`;
+    }
+    html += `</table></div>`;
+  }
+  html += `<div class="row">
+      <button onclick="doPreview('${v.id}')">미리보기 갱신</button>
+      <button class="primary" onclick="confirmFile('${v.id}')">확인 후 변환 준비</button>
+    </div>`;
+  if (st.preview) {
+    html += `<div class="preview">`;
+    let any = false;
+    for (const sh of st.preview.sheets) for (const f of sh.fields) {
+      any = true;
+      html += `<div><b>${esc(sh.name)} · ${esc(f.header||"열 "+f.column)}</b>
+        <span class="muted">(${st.analysis.field_labels[f.type]||f.type})</span> —
+        변환 예정 ${f.count}건${f.empty?' · 표시할 값 없음':''}<br>
+        ${f.samples.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
+    }
+    if (!any) html += "변환할 열이 선택되지 않았습니다.";
+    html += `</div>`;
+  }
+  return html;
+}
+
+// ---------- 인터랙션 ----------
+async function loadAnalysis(fid) {
+  const st = fileState[fid];
+  try {
+    st.analysis = await api(`/api/jobs/${jobId}/files/${fid}/analysis`);
+  } catch(e) {
+    st.view.message = e.message; st.view.status = "failed";
+  }
+  render();
+}
+window.togglePanel = fid => { fileState[fid].open = !fileState[fid].open; render(); };
+window.setHeaderRow = (fid, sheet, val) => {
+  const st = fileState[fid];
+  st.selections = st.selections || {};
+  st.selections[sheet] = st.selections[sheet] || {header_row:1, columns:{}};
+  st.selections[sheet].header_row = parseInt(val)||1;
+};
+window.setCol = (fid, sheet, col, val) => {
+  const st = fileState[fid];
+  st.selections = st.selections || {};
+  st.selections[sheet] = st.selections[sheet] || {header_row:1, columns:{}};
+  const cols = st.selections[sheet].columns;
+  if (val) cols[String(col)] = val; else delete cols[String(col)];
+};
+async function postSelections(fid) {
+  const st = fileState[fid];
+  const sheets = {};
+  for (const sh of st.analysis.sheets) {
+    const sel = (st.selections||{})[sh.name];
+    sheets[sh.name] = {header_row: sel?.header_row || sh.header_row, columns: sel?.columns || {}};
+  }
+  const res = await api(`/api/jobs/${jobId}/files/${fid}/selections`,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({sheets})});
+  st.preview = res.preview;
+}
+window.doPreview = async fid => { await postSelections(fid); render(); };
+window.confirmFile = async fid => {
+  try {
+    await postSelections(fid);
+    const res = await api(`/api/jobs/${jobId}/files/${fid}/confirm`, {method:"POST"});
+    fileState[fid].view = res.file;
+    fileState[fid].open = false;
+  } catch(e) { alert(e.message); }
+  render();
+};
+window.unconfirm = async fid => {
+  const res = await api(`/api/jobs/${jobId}/files/${fid}/unconfirm`, {method:"POST"});
+  fileState[fid].view = res.file;
+  fileState[fid].open = true;
+  render();
+};
+window.submitPw = async fid => {
+  const pw = document.querySelector("#pw-"+fid).value;
+  const res = await api(`/api/jobs/${jobId}/files/${fid}/password`,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({password:pw})});
+  if (!res.ok) alert(res.file.message || "암호가 맞지 않습니다");
+  fileState[fid].view = res.file;
+  fileState[fid].open = res.file.status==="need_columns";
+  render();
+  if (res.file.status==="need_columns") loadAnalysis(fid);
+};
+window.delFile = async fid => {
+  await api(`/api/jobs/${jobId}/files/${fid}`, {method:"DELETE"});
+  delete fileState[fid];
+  render();
+};
+window.dl = fid => { location.href = `/api/jobs/${jobId}/files/${fid}/download`; };
+
+$("#btnTransform").onclick = async () => {
+  $("#btnTransform").disabled = true;
+  try { await api(`/api/jobs/${jobId}/transform`, {method:"POST"}); }
+  catch(e) { alert(e.message); }
+  await refreshStatus();
+};
+$("#btnZip").onclick = () => { location.href = `/api/jobs/${jobId}/download.zip`; };
+$("#btnReset").onclick = async () => {
+  if (jobId) await api(`/api/jobs/${jobId}`, {method:"DELETE"});
+  jobId = null;
+  for (const k of Object.keys(fileState)) delete fileState[k];
+  $("#fileInput").value = "";
+  render();
+};
+render();
+</script>
+</body>
+</html>
