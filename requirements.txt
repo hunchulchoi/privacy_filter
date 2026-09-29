@@ -5,3 +5,4 @@ msoffcrypto-tool>=5.4
 xlrd>=2.0,<2.1
 python-multipart>=0.0.9
 pytest>=8.0
+httpx>=0.27

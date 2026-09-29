@@ -63,6 +63,11 @@ def _entry_view(e) -> dict:
     }
 
 
+@app.get("/api/health")
+def health():
+    return {"ok": True}
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
     with open("app/static/index.html", encoding="utf-8") as f:
