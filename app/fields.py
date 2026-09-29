@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 # --- 필드 유형 ---------------------------------------------------------------
 
-FIELD_TYPES = ["company", "name", "address", "phone", "email"]
+FIELD_TYPES = ["company", "name", "address", "phone", "email", "rrn", "account"]
 
 FIELD_LABELS = {
     "company": "상호명",
@@ -24,6 +24,8 @@ FIELD_LABELS = {
     "address": "주소",
     "phone": "전화번호",
     "email": "이메일",
+    "rrn": "주민번호",
+    "account": "계좌번호",
 }
 
 # 헤더 사전: (정확한 별칭 1.0, 강한 동의어 0.8, 넓은 단어 0.4)
@@ -35,7 +37,7 @@ HEADER_DICT: dict[str, dict[str, list[str]]] = {
     },
     "name": {
         "exact": ["이름", "성명", "고객명", "담당자명", "대표자명", "신청인", "주문자명", "수령인"],
-        "strong": ["성함", "담당자", "주문자", "수신인", "회원명", "대표자"],
+        "strong": ["성함", "담당자", "주문자", "수신인", "회원명", "대표자", "예금주", "입금자"],
         "broad": ["대표", "고객", "수령자"],
     },
     "address": {
@@ -53,10 +55,20 @@ HEADER_DICT: dict[str, dict[str, list[str]]] = {
         "strong": ["mail", "mailaddress", "전자메일", "전자우편"],
         "broad": ["계정"],
     },
+    "rrn": {
+        "exact": ["주민등록번호", "주민번호", "주민등록"],
+        "strong": ["주민", "생년월일주민번호"],
+        "broad": ["생년월일"],
+    },
+    "account": {
+        "exact": ["계좌번호", "입금계좌번호", "은행계좌번호", "계좌"],
+        "strong": ["입금계좌", "출금계좌", "정산계좌", "급여계좌"],
+        "broad": ["계좌정보", "입금처", "은행"],
+    },
 }
 
 # 헤더가 필수인 필드 (값 형태만으로는 오탐이 쉬움)
-HEADER_REQUIRED = {"company", "name", "address"}
+HEADER_REQUIRED = {"company", "name", "address", "rrn", "account"}
 
 RECOMMEND_THRESHOLD = 0.80
 REVIEW_THRESHOLD = 0.55
@@ -70,6 +82,8 @@ _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 _PHONE_DIGITS_RE = re.compile(r"[\s\-().]+")
 _MOBILE_RE = re.compile(r"^(?:\+?82[-\s]?)?01[016789]\d{7,8}$")
 _LANDLINE_RE = re.compile(r"^(?:\+?82[-\s]?)?0\d{8,10}$")
+_RRN_RE = re.compile(r"^(\d{6})[-\s]?([1-4]\d{6})$")
+_ACCOUNT_RE = re.compile(r"^[0-9][0-9\- ]{7,18}[0-9]$")
 _KOREAN_NAME_RE = re.compile(r"^[가-힣]{2,5}$")
 _WESTERN_NAME_RE = re.compile(r"^[A-Z][a-z]+(?:\s[A-Z][a-z]+){1,2}$")
 
@@ -129,6 +143,20 @@ def value_matches(field_type: str, text: str) -> bool:
         return bool(_COMPANY_SIGNALS.search(t)) or (2 <= len(t) <= 30 and not _ADDRESS_RE.search(t))
     if field_type == "address":
         return bool(_ADDRESS_RE.search(t))
+    if field_type == "rrn":
+        m = _RRN_RE.match(t)
+        if not m:
+            return False
+        mm, dd = int(m.group(1)[2:4]), int(m.group(1)[4:6])
+        return 1 <= mm <= 12 and 1 <= dd <= 31
+    if field_type == "account":
+        if not _ACCOUNT_RE.match(t):
+            return False
+        digits = re.sub(r"\D", "", t)
+        if not 9 <= len(digits) <= 16:
+            return False
+        # 전화번호 형식과 겹치면 계좌로는 세지 않음
+        return not (_MOBILE_RE.match(digits) or _LANDLINE_RE.match(digits))
     return False
 
 

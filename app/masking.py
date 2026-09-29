@@ -26,6 +26,10 @@ def mask_value(field_type: str, text: str) -> str:
         return _mask_phone(t)
     if field_type == "email":
         return _mask_email(t)
+    if field_type == "rrn":
+        return "******-*******"
+    if field_type == "account":
+        return _mask_phone(t)   # 첫 그룹만 남기고 숫자 마스킹
     return "***"
 
 

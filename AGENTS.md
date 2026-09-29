@@ -1,6 +1,6 @@
 # privacy_filter — 엑셀 개인정보 가명 변환
 
-엑셀(.xlsx/.xls)의 상호명·이름·주소·전화번호·이메일 열을 가명으로 변환하는 FastAPI 웹앱.
+엑셀(.xlsx/.xls)의 상호명·이름·주소·전화번호·이메일·주민번호·계좌번호 열을 가명으로 변환하는 FastAPI 웹앱.
 스펙은 `plans/` 디렉토리와 Plane 프로젝트(PRIVACYFIL) 참고.
 
 ## 실행

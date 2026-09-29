@@ -22,9 +22,9 @@ def normalize_identity(field_type: str, text: str) -> str:
     t = text.strip()
     if field_type == "email":
         return re.sub(r"\s+", "", t).lower()
-    if field_type == "phone":
+    if field_type in ("phone", "rrn", "account"):
         d = re.sub(r"\D", "", t)
-        if d.startswith("82") and len(d) >= 11:
+        if field_type == "phone" and d.startswith("82") and len(d) >= 11:
             d = "0" + d[2:]
         return d
     if field_type == "company":
@@ -74,7 +74,7 @@ class PseudonymStore:
 
     def __init__(self, seed: int):
         self._maps: dict[str, dict[str, str]] = {t: {} for t in
-            ("company", "name", "address", "phone", "email")}
+            ("company", "name", "address", "phone", "email", "rrn", "account")}
         self._used: dict[str, set[str]] = {t: set() for t in self._maps}
         rng = random.Random(seed)
         self._name_pool = [s + g for s, g in itertools.product(_SURNAMES, _GIVEN)]
@@ -113,6 +113,10 @@ class PseudonymStore:
             return self._phone(original)
         if field_type == "email":
             return f"user{self._next('email'):04d}@example.com"
+        if field_type == "rrn":
+            return self._rrn()
+        if field_type == "account":
+            return self._account(original)
         return "***"
 
     def _company(self, original: str) -> str:
@@ -163,3 +167,27 @@ class PseudonymStore:
                     out.append(p)
             return "".join(out)
         return f"010-{fake[:4]}-{fake[4:8]}"
+
+    def _rrn(self) -> str:
+        # 완전 가상 주민번호: 형식만 유지, 모든 자리 가상 숫자
+        n = self._next("rrn")
+        birth = f"{40 + n % 60:02d}{1 + (n // 60) % 12:02d}{1 + (n // 720) % 28:02d}"
+        return f"{birth}-{1 + n % 4}{n % 1000000:06d}"
+
+    def _account(self, original: str) -> str:
+        # 하이픈·그룹 구조만 유지하고 모든 숫자를 가상으로 대체
+        n = self._next("account")
+        pool = f"{n:012d}" * 4
+        parts = _DIGIT_GROUP_RE.findall(original.strip())
+        needed = sum(len(p) for p in parts if p.isdigit())
+        if not needed:
+            return pool[:12]
+        out, pos = [], 0
+        for p in parts:
+            if p.isdigit():
+                k = len(p)
+                out.append(pool[pos:pos + k])
+                pos += k
+            else:
+                out.append(p)
+        return "".join(out)

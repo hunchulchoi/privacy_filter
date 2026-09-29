@@ -169,3 +169,40 @@ def test_result_name_dedup():
     assert e1.result_name != e2.result_name
     z = m.zip_results(job)
     assert z and len(z) > 0
+
+
+# ---------- 계좌번호·주민번호 ----------
+
+def test_rrn_value_matcher():
+    assert value_matches("rrn", "900101-1234567")
+    assert value_matches("rrn", "850315-2234567")
+    assert not value_matches("rrn", "991301-1234567")   # 월 13 불가
+    assert not value_matches("rrn", "12345-123456")
+
+def test_account_value_matcher():
+    assert value_matches("account", "110-482-123456")
+    assert value_matches("account", "12345678901")
+    assert not value_matches("account", "010-1234-5678")  # 전화번호와 구분
+    assert not value_matches("account", "12345")
+
+def test_rrn_account_need_header():
+    ca = analyze_column(1, "A", "비고", ["900101-1234567"] * 10)
+    assert all(s.status != "recommend" for s in ca.scores if s.type == "rrn")
+    ca2 = analyze_column(1, "A", "주민등록번호", ["900101-1234567", "850315-2234567"] * 5)
+    assert ca2.scores[0].type == "rrn" and ca2.scores[0].status == "recommend"
+    ca3 = analyze_column(1, "A", "계좌번호", ["110-482-123456", "3333-12-4567890"] * 5)
+    assert ca3.scores[0].type == "account" and ca3.scores[0].status == "recommend"
+
+def test_masking_new_types():
+    assert mask_value("rrn", "900101-1234567") == "******-*******"
+    assert mask_value("account", "110-482-123456") == "110-***-******"
+
+def test_pseudonym_new_types():
+    st = PseudonymStore(7)
+    r = st.get("rrn", "900101-1234567")
+    assert r != "900101-1234567" and "-" in r and len(r) == 14
+    assert st.get("rrn", "900101 1234567") == r          # 정규화 동일성
+    a = st.get("account", "110-482-123456")
+    b = st.get("account", "3333-12-4567890")
+    assert a != b and a.count("-") == 2
+    assert all(ch.isdigit() or ch == "-" for ch in a)
