@@ -1,0 +1,42 @@
+name: privacy-filter
+
+# 메모리 전용 앱 — DB/S3 의존 없음. 환경변수는 TRAEFIK_NETWORK 오버라이드용만 존재.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    restart: "no"
+    stop_grace_period: 30s
+    networks:
+      - traefik
+    labels:
+      sablier.enable: "true"
+      sablier.group: privacy-filter
+      traefik.enable: "true"
+      traefik.docker.allownonrunning: "true"
+      traefik.docker.network: ${TRAEFIK_NETWORK:-traefik_default}
+      traefik.http.routers.privacy-filter.rule: Host(`privacy-filter.devfor.link`)
+      traefik.http.routers.privacy-filter.entrypoints: web,websecure
+      traefik.http.routers.privacy-filter.tls: "true"
+      traefik.http.routers.privacy-filter.tls.certresolver: letsencrypt
+      traefik.http.routers.privacy-filter.service: privacy-filter
+      traefik.http.routers.privacy-filter.middlewares: crowdsec-bouncer@file,global-ratelimit@file,sablier-privacy-filter@file
+      traefik.http.services.privacy-filter.loadbalancer.server.port: "8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3).status==200 else 1)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_NETWORK:-traefik_default}
