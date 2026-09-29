@@ -30,6 +30,8 @@ def mask_value(field_type: str, text: str) -> str:
         return "******-*******"
     if field_type == "account":
         return _mask_phone(t)   # 첫 그룹만 남기고 숫자 마스킹
+    if field_type == "amount":
+        return re.sub(r"\d", "*", t)  # 구분자·통화 기호만 남김 (예: *,***,***원)
     return "***"
 
 

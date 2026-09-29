@@ -286,7 +286,10 @@ class JobManager:
                     if t is None:
                         skipped += 1
                         continue
-                    cell.value = job.store.get(ftype, t)
+                    pseudo = job.store.get(ftype, t)
+                    if ftype == "amount" and cell.data_type == "n":
+                        pseudo = _numeric_or_text(pseudo)
+                    cell.value = pseudo
                     transformed += 1
         buf = io.BytesIO()
         wb.save(buf)
@@ -315,6 +318,17 @@ class JobManager:
             for f in done:
                 zf.writestr(f.result_name, f.result_bytes)
         return buf.getvalue()
+
+
+def _numeric_or_text(v: str):
+    """금액 가명을 숫자 셀에는 숫자로 기록하기 위한 변환."""
+    try:
+        return int(v)
+    except ValueError:
+        try:
+            return float(v)
+        except ValueError:
+            return v
 
 
 # 싱글톤 매니저

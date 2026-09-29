@@ -27,6 +27,9 @@ def normalize_identity(field_type: str, text: str) -> str:
         if field_type == "phone" and d.startswith("82") and len(d) >= 11:
             d = "0" + d[2:]
         return d
+    if field_type == "amount":
+        # 쉼표·공백·통화 기호를 제거한 숫자 문자열이 동일성 기준
+        return re.sub(r"[\s,₩원\\]", "", t)
     if field_type == "company":
         t = re.sub(r"주식회사|㈜|유한회사|사단법인|재단법인|합자회사|합명회사", "", t)
         return re.sub(r"[\s()㈜]+", "", t).lower()
@@ -74,9 +77,10 @@ class PseudonymStore:
 
     def __init__(self, seed: int):
         self._maps: dict[str, dict[str, str]] = {t: {} for t in
-            ("company", "name", "address", "phone", "email", "rrn", "account")}
+            ("company", "name", "address", "phone", "email", "rrn", "account", "amount")}
         self._used: dict[str, set[str]] = {t: set() for t in self._maps}
         rng = random.Random(seed)
+        self._rng = rng
         self._name_pool = [s + g for s, g in itertools.product(_SURNAMES, _GIVEN)]
         rng.shuffle(self._name_pool)
         self._cores = _COMPANY_CORES[:]
@@ -117,6 +121,8 @@ class PseudonymStore:
             return self._rrn()
         if field_type == "account":
             return self._account(original)
+        if field_type == "amount":
+            return self._amount(original)
         return "***"
 
     def _company(self, original: str) -> str:
@@ -191,3 +197,32 @@ class PseudonymStore:
             else:
                 out.append(p)
         return "".join(out)
+
+    def _amount(self, original: str) -> str:
+        """원본 자릿수·소수점 자릿수를 유지한 임의 숫자.
+
+        숫자 셀에는 숫자로, `12,000원` 같은 텍스트에는 구조를 유지한 문자열로.
+        """
+        rng = self._rng
+        int_m = re.match(r"^[+-]?[\d,]+", original.strip())
+        if not int_m:
+            return "0"
+        head = int_m.group(0)
+        tail = original.strip()[len(head):]
+        sign = "-" if head.startswith("-") else ""
+        dec_m = re.match(r"^\.(\d+)", original.strip()[len(head):].lstrip())
+        # 정수부 자릿수 (쉼표 제외)
+        int_digits = len(re.sub(r"\D", "", head)) or 1
+        lo, hi = (0, 9) if int_digits == 1 else (10 ** (int_digits - 1), 10 ** int_digits - 1)
+        fake_int = rng.randint(lo, hi)
+        if dec_m:
+            k = len(dec_m.group(1))
+            fake_dec = rng.randint(0, 10 ** k - 1)
+            num = f"{sign}{fake_int}.{fake_dec:0{k}d}"
+            tail = tail[len(dec_m.group(0)):]
+        else:
+            num = f"{sign}{fake_int}"
+        if "," in head:
+            # 텍스트 셀의 천단위 구분 유지
+            num = f"{sign}{fake_int:,}" + (f".{fake_dec:0{k}d}" if dec_m else "")
+        return num + tail

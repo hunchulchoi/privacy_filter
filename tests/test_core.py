@@ -1,3 +1,5 @@
+import re
+
 import io
 
 import openpyxl
@@ -206,3 +208,43 @@ def test_pseudonym_new_types():
     b = st.get("account", "3333-12-4567890")
     assert a != b and a.count("-") == 2
     assert all(ch.isdigit() or ch == "-" for ch in a)
+
+
+# ---------- 금액 ----------
+
+def test_amount_value_matcher():
+    assert value_matches("amount", "1,234,000")
+    assert value_matches("amount", "15000원")
+    assert value_matches("amount", "99.50")
+    assert not value_matches("amount", "없음")
+    assert not value_matches("amount", "-")
+
+def test_amount_needs_header():
+    ca = analyze_column(1, "A", "비고", ["15000", "23000", "9000"] * 4)
+    assert all(s.status != "recommend" for s in ca.scores if s.type == "amount")
+    ca2 = analyze_column(1, "A", "결제금액", ["1,234,000", "56000", "780원"] * 4)
+    assert ca2.scores[0].type == "amount" and ca2.scores[0].status == "recommend"
+
+def test_amount_masking_and_pseudonym():
+    assert mask_value("amount", "1,234,000원") == "*,***,***원"
+    st = PseudonymStore(3)
+    p1 = st.get("amount", "1234567")
+    assert p1.isdigit() and len(p1) == 7 and p1 != "1234567"
+    assert st.get("amount", "1,234,567") == p1          # 쉼표 정규화 동일성
+    p2 = st.get("amount", "12,000원")
+    assert p2.endswith("원") and "," in p2               # 텍스트 구조 유지
+    p3 = st.get("amount", "99.50")
+    assert re.match(r"^\d+\.\d{2}$", p3)                 # 소수점 자릿수 유지
+
+def test_amount_numeric_cell_writes_number():
+    import io, openpyxl
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = "S"
+    ws.append(["품목", "결제금액"]); ws.append(["A", 50000]); ws.append(["B", 12500])
+    buf = io.BytesIO(); wb.save(buf)
+    m = JobManager(); job = m.create()
+    e = m.add_file(job, "amt.xlsx", buf.getvalue())
+    m.set_selections(e, {"S": {"header_row": 1, "columns": {"2": "amount"}}})
+    e.status = "ready"; e.confirmed = True
+    m.transform(job)
+    wb2 = openpyxl.load_workbook(io.BytesIO(e.result_bytes))
+    assert isinstance(wb2["S"]["B2"].value, int) and wb2["S"]["B2"].value != 50000

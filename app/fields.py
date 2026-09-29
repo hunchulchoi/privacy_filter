@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 # --- 필드 유형 ---------------------------------------------------------------
 
-FIELD_TYPES = ["company", "name", "address", "phone", "email", "rrn", "account"]
+FIELD_TYPES = ["company", "name", "address", "phone", "email", "rrn", "account", "amount"]
 
 FIELD_LABELS = {
     "company": "상호명",
@@ -26,6 +26,7 @@ FIELD_LABELS = {
     "email": "이메일",
     "rrn": "주민번호",
     "account": "계좌번호",
+    "amount": "금액",
 }
 
 # 헤더 사전: (정확한 별칭 1.0, 강한 동의어 0.8, 넓은 단어 0.4)
@@ -65,10 +66,16 @@ HEADER_DICT: dict[str, dict[str, list[str]]] = {
         "strong": ["입금계좌", "출금계좌", "정산계좌", "급여계좌"],
         "broad": ["계좌정보", "입금처", "은행"],
     },
+    "amount": {
+        "exact": ["금액", "총액", "총금액", "결제금액", "청구금액", "입금액", "출금액",
+                  "매출액", "공급가액", "부가세", "단가", "합계금액", "정산금액", "견적금액", "거래금액"],
+        "strong": ["매출", "비용", "원가", "수수료", "세액", "가격", "대금", "미수금", "잔액", "판매금액"],
+        "broad": ["합계", "잔고"],
+    },
 }
 
 # 헤더가 필수인 필드 (값 형태만으로는 오탐이 쉬움)
-HEADER_REQUIRED = {"company", "name", "address", "rrn", "account"}
+HEADER_REQUIRED = {"company", "name", "address", "rrn", "account", "amount"}
 
 RECOMMEND_THRESHOLD = 0.80
 REVIEW_THRESHOLD = 0.55
@@ -84,6 +91,7 @@ _MOBILE_RE = re.compile(r"^(?:\+?82[-\s]?)?01[016789]\d{7,8}$")
 _LANDLINE_RE = re.compile(r"^(?:\+?82[-\s]?)?0\d{8,10}$")
 _RRN_RE = re.compile(r"^(\d{6})[-\s]?([1-4]\d{6})$")
 _ACCOUNT_RE = re.compile(r"^[0-9][0-9\- ]{7,18}[0-9]$")
+_AMOUNT_RE = re.compile(r"^[+-]?[\d,]+(\.\d+)?\s*(원|₩|\\)?$")
 _KOREAN_NAME_RE = re.compile(r"^[가-힣]{2,5}$")
 _WESTERN_NAME_RE = re.compile(r"^[A-Z][a-z]+(?:\s[A-Z][a-z]+){1,2}$")
 
@@ -157,6 +165,11 @@ def value_matches(field_type: str, text: str) -> bool:
             return False
         # 전화번호 형식과 겹치면 계좌로는 세지 않음
         return not (_MOBILE_RE.match(digits) or _LANDLINE_RE.match(digits))
+    if field_type == "amount":
+        if not _AMOUNT_RE.match(t):
+            return False
+        # 숫자가 1자리 이상이어야 함
+        return any(ch.isdigit() for ch in t)
     return False
 
 
