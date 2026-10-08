@@ -5,17 +5,21 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import logging
+import zipfile
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .detector import FileKind
 from .excel_io import ReadError
-from .jobs import STATUS_LABELS, JobLimitError, manager
 from .fields import FIELD_LABELS
+from .jobs import STATUS_LABELS, JobLimitError, manager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -34,6 +38,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="엑셀 개인정보 가명 변환", lifespan=lifespan)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 def _job(job_id: str):
@@ -70,8 +76,23 @@ def health():
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    with open("app/static/index.html", encoding="utf-8") as f:
-        return f.read()
+    return (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(STATIC_DIR / "favicon.ico", media_type="image/x-icon")
+
+
+@app.get("/runtime/core.zip", include_in_schema=False)
+def browser_core():
+    """Serve application code only; browser processing never uploads file data."""
+    buf = io.BytesIO()
+    modules = ("__init__", "detector", "excel_io", "fields", "masking", "pseudonyms", "jobs", "browser_bridge")
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+        for module in modules:
+            archive.write(STATIC_DIR.parent / f"{module}.py", f"app/{module}.py")
+    return Response(buf.getvalue(), media_type="application/zip", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/jobs")
