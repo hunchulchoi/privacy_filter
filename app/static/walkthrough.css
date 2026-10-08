@@ -1,0 +1,74 @@
+/* Shared vector illustrations for the main guide and first visit dialog. */
+.walkthrough-visual { width:100%; min-width:0; }
+.workflow-art { display:block; width:100%; height:auto; overflow:visible; font-family:inherit; }
+.workflow-art text { stroke:none; }
+.art-window { fill:#fffdf9; stroke:#ddcabc; stroke-width:1.5; }
+.art-rule { fill:none; stroke:#e6d9ce; stroke-width:1; }
+.art-dot { fill:#cfb4a4; }
+.art-brand { fill:#745760; font-size:15px; font-weight:650; }
+.art-label { fill:#533d45; font-size:16px; font-weight:600; }
+.art-muted,.art-small { fill:#8a716a; font-size:14px; }
+.art-accent { fill:#803e50; font-size:16px; font-weight:650; }
+.art-drop { fill:#fbf5ec; stroke:#caaca0; stroke-width:1.5; stroke-dasharray:5 5; }
+.art-upload { fill:none; stroke:#803e50; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.art-paper { fill:#fffdf9; stroke:#cfaea2; stroke-width:1.5; }
+.art-ink { fill:none; stroke:#a77c70; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.art-drag-file { animation:art-drag 6s var(--ease) infinite; filter:drop-shadow(0 5px 7px #803e5017); }
+.art-cursor { fill:#803e50; stroke:#fff9ed; stroke-width:2; animation:art-cursor 6s var(--ease) infinite; }
+.art-click { fill:none; stroke:#803e50; stroke-width:2; opacity:0; animation:art-click 6s ease-out infinite; transform-box:fill-box; transform-origin:center; }
+.art-local-badge rect { fill:#f1e2e3; }
+.art-local-badge text { fill:#803e50; font-size:14px; font-weight:600; }
+.art-table { fill:#fbf7f0; stroke:#ddcabc; }
+.art-highlight { fill:#f0dee1; }
+.art-column-choice { animation:art-selection 6s ease-in-out infinite; }
+.art-recommend { animation:art-recommend 6s ease-in-out infinite; }
+.art-scan { stroke:#b47f8c; stroke-width:3; opacity:0; animation:art-scan 6s ease-in-out infinite; }
+.art-mask { animation:art-mask 6s var(--ease) infinite; }
+.art-confirm rect { fill:#803e50; }
+.art-confirm path { fill:none; stroke:#fff7eb; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.art-confirm text { fill:#fff7eb; font-size:16px; font-weight:600; }
+.art-confirm { animation:art-confirm 6s ease-in-out infinite; }
+.art-confirm-cursor { animation-name:art-confirm-cursor; }
+.art-result-files { animation:art-files 6s var(--ease) infinite; }
+.art-transfer { fill:none; stroke:#b68a78; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; animation:art-transfer 6s ease-in-out infinite; }
+.art-zip { animation:art-zip 6s var(--ease) infinite; }
+.art-zipper { stroke:#b68a78; stroke-width:5; stroke-dasharray:4 4; }
+.art-done circle { fill:#f0dee1; stroke:#fffdf9; stroke-width:3; }
+.art-done path { fill:none; stroke:#803e50; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; }
+.art-done { transform-box:fill-box; transform-origin:center; animation:art-done 6s var(--ease) infinite; }
+.art-download-arrow { animation:art-download 2s ease-in-out infinite; }
+.walkthrough-scene:not([hidden]) { animation:art-enter .45s var(--ease); }
+.visual-guide { padding:21px 18px; }
+.visual-guide .guide-heading h2 { font-size:19px; }
+.visual-guide .guide-heading { margin:0 4px 3px; }
+.visual-guide h3 { font-size:20px; letter-spacing:-.5px; margin:17px 4px 6px; }
+.guide-description { font-size:17px; line-height:1.75; color:#7b665e; min-height:120px; margin:0 4px; }
+.guide-pages { display:flex; align-items:center; gap:7px; margin:8px 4px 0; }
+.guide-pages button { width:34px; height:34px; min-height:34px; padding:0; border:0; border-radius:50%;
+  color:#92766b; background:#e9dccf; font-size:15px; }
+.guide-pages button[aria-current="step"] { color:#fff; background:var(--accent); }
+.guide-pages .guide-play { width:auto; margin-left:auto; padding:4px 2px; background:none; border-radius:5px;
+  font-size:14px; color:var(--accent); }
+.guide-local { display:flex; align-items:center; gap:6px; margin:14px 4px 0; padding-top:15px;
+  border-top:1px solid #e1d1c3; font-size:15px; font-weight:600; color:var(--accent); }
+.guide-local .icon { width:18px; height:18px; }
+.is-paused .workflow-art * { animation-play-state:paused; }
+.is-static .workflow-art *, .is-static .walkthrough-scene { animation:none !important; }
+.is-static .art-cursor,.is-static .art-scan { display:none; }
+@keyframes art-enter { from { opacity:0;transform:translateY(8px); } to { opacity:1;transform:translateY(0); } }
+@keyframes art-drag { 0%,10% { opacity:0;transform:translate(40px,-50px) rotate(8deg); } 32%,90% { opacity:1;transform:translate(0,0); } 100% { opacity:0;transform:translate(0,0); } }
+@keyframes art-cursor { 0%,10% { opacity:0;transform:translate(40px,-50px); } 32%,78% { opacity:1;transform:translate(0,0); } 90%,100% { opacity:0;transform:translate(0,8px); } }
+@keyframes art-click { 0%,45%,70%,100% { opacity:0;transform:scale(.5); } 48% { opacity:.6;transform:scale(.5); } 65% { opacity:0;transform:scale(1.4); } }
+@keyframes art-selection { 0%,15% { opacity:.35; } 40%,100% { opacity:1; } }
+@keyframes art-recommend { 0%,25% { opacity:0;transform:translateY(4px); } 45%,100% { opacity:1;transform:translateY(0); } }
+@keyframes art-scan { 0%,5%,65%,100% { opacity:0;transform:translateY(0); } 10% { opacity:.65; } 55% { opacity:.65;transform:translateY(70px); } }
+@keyframes art-mask { 0%,10% { opacity:0;transform:translateX(12px); } 30%,100% { opacity:1;transform:translateX(0); } }
+@keyframes art-confirm { 0%,35% { opacity:.55; } 48%,100% { opacity:1; } }
+@keyframes art-confirm-cursor { 0%,25% { opacity:0;transform:translate(20px,15px); } 40%,75% { opacity:1;transform:translate(0,0); } 90%,100% { opacity:0; } }
+@keyframes art-files { 0%,10% { opacity:0;transform:translateY(12px); } 35%,100% { opacity:1;transform:translateY(0); } }
+@keyframes art-transfer { 0%,20% { opacity:0;transform:translateX(-6px); } 45%,100% { opacity:1;transform:translateX(0); } }
+@keyframes art-zip { 0%,30% { opacity:0;transform:translateX(-12px); } 55%,100% { opacity:1;transform:translateX(0); } }
+@keyframes art-done { 0%,45% { opacity:0;transform:scale(.6); } 65%,100% { opacity:1;transform:scale(1); } }
+@keyframes art-download { 0%,100% { transform:translateY(0); } 50% { transform:translateY(3px); } }
+@media(max-width:768px) { .visual-guide .walkthrough-visual { max-width:410px; margin:auto; } .guide-description { min-height:0; } }
+@media(prefers-reduced-motion:reduce) { .workflow-art *, .walkthrough-scene { animation:none !important; } .art-cursor,.art-scan { display:none; } }

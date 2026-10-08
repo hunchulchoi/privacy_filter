@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="엑셀 개인정보를 알아보기 쉬운 가명으로 변환하세요. 여러 파일의 열을 확인하고, 마스킹 미리보기 후 변환된 엑셀을 다운로드합니다.">
+<meta name="description" content="엑셀 개인정보를 브라우저에서 가명으로 변환하세요. 파일과 암호는 서버로 전송되지 않습니다. 열 자동 선별과 마스킹 미리보기 후 결과를 내려받습니다.">
 <meta name="theme-color" content="#803e50">
 <title>Privacy Filter · 엑셀 개인정보 가명 변환</title>
 <link rel="icon" href="/static/favicon.svg?v=burgundy" type="image/svg+xml">
 <link rel="icon" href="/static/favicon.ico?v=burgundy" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=burgundy">
-<link rel="stylesheet" href="/static/onboarding.css">
+<link rel="stylesheet" href="/static/onboarding.css?v=visual4">
+<link rel="stylesheet" href="/static/walkthrough.css?v=visual4">
 <style>
   :root {
     --bg:#fbf8f2; --card:#fff; --line:#e8dfd9; --txt:#382d31; --sub:#827579;
@@ -19,7 +20,7 @@
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
-    background:var(--bg); color:var(--txt); font-size:15px; line-height:1.6;
+    background:var(--bg); color:var(--txt); font-size:19px; line-height:1.6;
     word-break:keep-all; -webkit-font-smoothing:antialiased; }
   button,input,select { font:inherit; }
   button,a,input,select { -webkit-tap-highlight-color:transparent; }
@@ -28,39 +29,39 @@
   button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible {
     outline:3px solid #c4919f; outline-offset:4px; }
   [hidden] { display:none !important; }
-  .wrap { width:min(1160px,calc(100% - 64px)); margin:auto; }
+  .wrap { width:min(1280px,calc(100% - 64px)); margin:auto; }
   .topbar { display:flex; align-items:center; justify-content:space-between; gap:24px;
     min-height:104px; border-bottom:1px solid var(--line); }
   .brand { display:flex; align-items:center; gap:12px; color:var(--txt); text-decoration:none; }
   .brand img { width:44px; height:44px; }
-  .brand-name { display:block; font-size:21px; font-weight:750; letter-spacing:-.8px; line-height:1.25; }
-  .brand-sub { display:block; margin-top:4px; font-size:11px; color:var(--sub); letter-spacing:.02em; }
-  .privacy-label { display:flex; gap:8px; align-items:center; color:var(--accent); font-size:12px; }
+  .brand-name { display:block; font-size:25px; font-weight:750; letter-spacing:-.8px; line-height:1.25; }
+  .brand-sub { display:block; margin-top:4px; font-size:14px; color:var(--sub); letter-spacing:.02em; }
+  .privacy-label { display:flex; gap:8px; align-items:center; color:var(--accent); font-size:16px; }
   .icon { width:20px; height:20px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.65;
     stroke-linecap:round; stroke-linejoin:round; }
   .hero { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; padding:46px 0 34px; }
-  .eyebrow { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:650;
+  .eyebrow { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:650;
     color:var(--accent); letter-spacing:.12em; margin-bottom:13px; }
   .eyebrow::before { content:""; width:6px; height:6px; border-radius:50%; background:#b57e87; }
-  h1 { font-size:clamp(30px,3.3vw,42px); font-weight:750; line-height:1.34; letter-spacing:-1.8px;
+  h1 { font-size:clamp(36px,3.6vw,48px); font-weight:750; line-height:1.34; letter-spacing:-1.8px;
     text-wrap:balance; }
   h1 span { color:var(--accent); }
-  .desc { max-width:330px; color:var(--sub); font-size:14px; line-height:1.85; padding-bottom:5px; }
-  .layout { display:grid; grid-template-columns:minmax(0,1fr) 292px; gap:24px; align-items:start; }
+  .desc { max-width:390px; color:var(--sub); font-size:18px; line-height:1.85; padding-bottom:5px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:24px; align-items:start; }
   .workspace { min-width:0; padding:26px; background:var(--card); border:1px solid var(--line);
     border-radius:20px; box-shadow:0 8px 32px -18px #6a3a4020; }
   .steps { list-style:none; display:flex; align-items:center; gap:12px; padding-bottom:23px;
     border-bottom:1px solid var(--line); margin-bottom:24px; }
-  .step { display:flex; align-items:center; gap:8px; color:var(--sub); font-size:12px; white-space:nowrap; }
+  .step { display:flex; align-items:center; gap:8px; color:var(--sub); font-size:16px; white-space:normal; }
   .step-num { width:24px; height:24px; display:grid; place-items:center; border-radius:50%;
-    background:#f4efea; color:#91847f; font-size:11px; font-weight:650; font-variant-numeric:tabular-nums; }
+    background:#f4efea; color:#91847f; font-size:14px; font-weight:650; font-variant-numeric:tabular-nums; }
   .step.active { color:var(--accent); font-weight:650; }
   .step.active .step-num { background:var(--accent); color:#fff; }
   .step.complete .step-num { background:#f1e3e4; color:var(--accent); }
   .step-link { flex:1; height:1px; min-width:8px; background:var(--line); }
   .section-head { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:16px; }
-  .section-head h2 { font-size:16px; font-weight:650; letter-spacing:-.4px; }
-  .section-head p { color:var(--sub); font-size:11px; }
+  .section-head h2 { font-size:21px; font-weight:650; letter-spacing:-.4px; }
+  .section-head p { color:var(--sub); font-size:14px; }
   .drop { position:relative; padding:30px 20px 25px; text-align:center; cursor:pointer;
     border:1.5px dashed #d9c5bd; border-radius:14px; background:#fdfaf5;
     transition:background .3s var(--ease),border-color .3s var(--ease); }
@@ -70,43 +71,43 @@
     color:var(--accent); background:#f1e2dc; border:5px solid #f9f1ea; border-radius:17px;
     transition:transform .3s var(--ease); }
   .upload-icon .icon { width:27px; height:27px; }
-  .drop b { display:block; font-size:15px; font-weight:600; letter-spacing:-.35px; }
-  .drop small { display:block; color:var(--sub); margin:5px 0 18px; font-size:12px; }
+  .drop b { display:block; font-size:19px; font-weight:600; letter-spacing:-.35px; }
+  .drop small { display:block; color:var(--sub); margin:5px 0 18px; font-size:16px; }
   .choose-button { display:inline-flex; align-items:center; justify-content:center; gap:12px;
     padding:10px 19px; border-radius:9px; color:#fff; background:var(--accent);
-    font-size:13px; font-weight:600; box-shadow:0 3px 8px #803e5020; }
+    font-size:17px; font-weight:600; box-shadow:0 3px 8px #803e5020; }
   .choose-button .icon { width:16px; height:16px; }
   .formats { display:flex; justify-content:center; gap:7px; margin-top:17px; }
   .formats span { border:1px solid #e9ddd1; border-radius:5px; padding:1px 7px;
-    color:#938276; font-size:10px; font-weight:550; letter-spacing:.03em; }
-  .upload-note { display:flex; align-items:flex-start; gap:7px; font-size:11px; color:var(--sub); margin-top:13px; }
+    color:#938276; font-size:13px; font-weight:550; letter-spacing:.03em; }
+  .upload-note { display:flex; align-items:flex-start; gap:7px; font-size:14px; color:var(--sub); margin-top:13px; }
   .upload-note .icon { width:15px; height:15px; margin-top:1px; }
   .empty-state { padding:25px 0 2px; display:flex; align-items:center; gap:11px; color:#8a7c77; }
   .empty-icon { width:35px; height:35px; display:grid; place-items:center; border-radius:10px; background:#f7f1ea; }
-  .empty-state strong { display:block; font-size:12px; font-weight:500; }
-  .empty-state p { font-size:11px; margin-top:2px; color:#9b8a83; }
+  .empty-state strong { display:block; font-size:16px; font-weight:500; }
+  .empty-state p { font-size:14px; margin-top:2px; color:#9b8a83; }
   .files-heading { margin:25px 0 13px; }
-  .file-count { font-size:11px; color:var(--accent); background:var(--soft); padding:2px 8px; border-radius:5px; }
+  .file-count { font-size:14px; color:var(--accent); background:var(--soft); padding:2px 8px; border-radius:5px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px;
     padding:17px; margin-top:12px; animation:appear .35s var(--ease); }
   .fhead { display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
-  .fname { font-weight:600; font-size:14px; overflow-wrap:anywhere; word-break:break-all; }
-  .fsize { color:var(--sub); font-size:11px; font-variant-numeric:tabular-nums; }
-  .badge { font-size:10px; font-weight:600; padding:4px 9px; border-radius:5px; white-space:nowrap; }
+  .fname { font-weight:600; font-size:18px; overflow-wrap:anywhere; word-break:break-all; }
+  .fsize { color:var(--sub); font-size:14px; font-variant-numeric:tabular-nums; }
+  .badge { font-size:13px; font-weight:600; padding:4px 9px; border-radius:5px; white-space:nowrap; }
   .b-check,.b-trans { background:#edf1f5; color:#506a7d; }
   .b-need { background:#faf0de; color:var(--warn); }
   .b-ready,.b-done { background:#eff3e7; color:var(--ok); }
   .b-fail { background:#fceeea; color:var(--err); }
   .spacer { flex:1; }
-  .msg { font-size:12px; color:var(--sub); margin-top:10px; overflow-wrap:anywhere; }
+  .msg { font-size:16px; color:var(--sub); margin-top:10px; overflow-wrap:anywhere; }
   .msg.err { color:var(--err); }
   .row { display:flex; gap:9px; margin-top:13px; align-items:center; flex-wrap:wrap; }
-  input[type=password],input[type=number],select { min-height:36px; padding:6px 9px;
-    border:1px solid #e0d3cc; border-radius:7px; font-size:12px; background:#fff; color:var(--txt); max-width:100%; }
+  input[type=password],input[type=number],select { min-height:44px; padding:6px 9px;
+    border:1px solid #e0d3cc; border-radius:7px; font-size:16px; background:#fff; color:var(--txt); max-width:100%; }
   input[type=password] { width:220px; }
   input[type=checkbox] { accent-color:var(--accent); }
-  button { min-height:36px; padding:7px 12px; border-radius:8px; border:1px solid #e2d6cf;
-    background:#fff; font-size:12px; font-weight:550; color:var(--txt);
+  button { min-height:44px; padding:7px 12px; border-radius:8px; border:1px solid #e2d6cf;
+    background:#fff; font-size:16px; font-weight:550; color:var(--txt);
     transition:background .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease); }
   button:hover:not(:disabled) { background:#faf3ed; border-color:#cbb3a9; }
   button:active:not(:disabled) { transform:scale(.98); }
@@ -114,81 +115,73 @@
   button.primary:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
   button.danger { color:var(--err); }
   .sheet { border-top:1px solid var(--line); margin-top:18px; padding-top:17px; }
-  .sheet h4 { font-size:13px; font-weight:600; }
+  .sheet h4 { font-size:17px; font-weight:600; }
   .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:9px; margin-top:13px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; min-width:500px; }
-  th { text-align:left; color:var(--sub); background:#f8f2ec; font-size:11px; font-weight:550;
+  table { width:100%; border-collapse:collapse; font-size:17px; min-width:500px; }
+  th { text-align:left; color:var(--sub); background:#f8f2ec; font-size:14px; font-weight:550;
     padding:10px; border-bottom:1px solid var(--line); white-space:nowrap; }
   td { padding:11px 10px; border-bottom:1px solid #f2eae3; vertical-align:top; overflow-wrap:anywhere; }
   tr:last-child td { border-bottom:0; }
-  .score { font-size:11px; color:var(--sub); line-height:1.7; }
+  .score { font-size:14px; color:var(--sub); line-height:1.7; }
   .tag-rec { color:var(--ok); font-weight:600; }
   .tag-rev { color:var(--warn); font-weight:600; }
   .tag-amb { color:var(--err); font-weight:600; }
   .preview { background:#faf4ed; border:1px solid var(--line); border-radius:9px;
-    padding:14px; margin-top:14px; font-size:12px; overflow-wrap:anywhere; }
-  .preview-title { font-size:11px; color:var(--accent); font-weight:600; margin-bottom:10px; }
+    padding:14px; margin-top:14px; font-size:16px; overflow-wrap:anywhere; }
+  .preview-title { font-size:14px; color:var(--accent); font-weight:600; margin-bottom:10px; }
   .preview-field + .preview-field { border-top:1px solid var(--line); margin-top:12px; padding-top:12px; }
   .preview .chip { display:inline-block; background:#f0e2d6; border-radius:5px;
-    padding:4px 8px; margin:7px 5px 0 0; font-family:ui-monospace,monospace; font-size:11px; }
+    padding:4px 8px; margin:7px 5px 0 0; font-family:ui-monospace,monospace; font-size:14px; }
   .actions { display:flex; gap:8px; margin-top:22px; padding-top:19px; border-top:1px solid var(--line);
     align-items:center; flex-wrap:wrap; }
-  .actions .primary { padding:11px 17px; font-size:13px; }
-  .muted { color:var(--sub); font-size:11px; }
-  .del { min-height:30px; font-size:11px; color:var(--sub); padding:4px 8px; }
+  .actions .primary { padding:11px 17px; font-size:17px; }
+  .muted { color:var(--sub); font-size:14px; }
+  .del { min-height:30px; font-size:14px; color:var(--sub); padding:4px 8px; }
   .del:hover:not(:disabled) { color:var(--err); background:#fdf2ef; }
   .sidebar { padding:4px 0 0; }
   .guide { padding:20px 22px; background:#f4ece1; border:1px solid #e9ddd0; border-radius:16px; }
   .guide-heading { display:flex; align-items:center; gap:8px; margin-bottom:14px; color:var(--accent); }
-  .guide-heading h2 { font-size:13px; font-weight:650; letter-spacing:-.2px; }
-  .guide-list { list-style:none; counter-reset:guide; }
-  .guide-list li { position:relative; padding-left:23px; counter-increment:guide; }
-  .guide-list li + li { margin-top:16px; }
-  .guide-list li::before { content:counter(guide,decimal-leading-zero); position:absolute;
-    left:0; top:2px; font-size:10px; color:#ab9482; font-variant-numeric:tabular-nums; }
-  .guide-list strong { display:block; font-size:13px; font-weight:600; }
-  .guide-list p { margin-top:3px; font-size:12px; color:#8b776b; line-height:1.7; }
+  .guide-heading h2 { font-size:17px; font-weight:650; letter-spacing:-.2px; }
   .side-section { padding:23px 5px 0; }
-  .side-section h3 { font-size:12px; font-weight:650; margin-bottom:11px; }
+  .side-section h3 { font-size:16px; font-weight:650; margin-bottom:11px; }
   .field-tags { display:flex; flex-wrap:wrap; gap:6px; }
-  .field-tags span { padding:4px 9px; color:#827064; font-size:12px; background:#fff;
+  .field-tags span { padding:4px 9px; color:#827064; font-size:16px; background:#fff;
     border:1px solid var(--line); border-radius:6px; }
-  .side-section .small-text { color:var(--sub); font-size:12px; line-height:1.8; margin-top:12px; }
+  .side-section .small-text { color:var(--sub); font-size:16px; line-height:1.8; margin-top:12px; }
   .limits { margin-top:23px; padding:21px 5px 0; border-top:1px solid var(--line); }
-  .limits dl { display:grid; grid-template-columns:1fr auto; gap:7px; font-size:12px; }
+  .limits dl { display:grid; grid-template-columns:1fr auto; gap:7px; font-size:16px; }
   .limits dt { color:var(--sub); }
   .limits dd { color:#79665e; font-weight:550; font-variant-numeric:tabular-nums; }
-  .privacy-note { padding:21px 5px 0; font-size:12px; color:var(--sub); line-height:1.8; }
-  .privacy-note strong { display:flex; align-items:center; gap:7px; color:#8b5964; font-size:11px;
+  .privacy-note { padding:21px 5px 0; font-size:16px; color:var(--sub); line-height:1.8; }
+  .privacy-note strong { display:flex; align-items:center; gap:7px; color:#8b5964; font-size:14px;
     font-weight:600; margin-bottom:6px; }
   .privacy-note .icon { width:15px; height:15px; }
   .feedback { padding:11px 13px; border:1px solid #efd7cc; border-radius:9px;
-    color:var(--err); background:#fdf3ed; font-size:12px; margin-top:16px; }
+    color:var(--err); background:#fdf3ed; font-size:16px; margin-top:16px; }
   .footer { display:flex; align-items:center; justify-content:space-between; gap:16px;
-    padding:26px 0 28px; margin-top:27px; border-top:1px solid var(--line); font-size:10px; color:#a08d81; }
+    padding:26px 0 28px; margin-top:27px; border-top:1px solid var(--line); font-size:13px; color:#a08d81; }
   .footer-brand { font-weight:600; letter-spacing:-.2px; color:#8c7468; }
   @keyframes appear { from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
-  @media(min-width:769px) { .hero,.layout { animation:appear .5s var(--ease); } }
   @media(max-width:1000px) {
-    .layout { grid-template-columns:minmax(0,1fr) 260px; gap:20px; }
+    .layout { grid-template-columns:minmax(0,1fr) 300px; gap:20px; }
     .workspace { padding:22px; }
     .hero { gap:24px; }
-    .desc { max-width:260px; font-size:13px; }
+    .desc { max-width:260px; font-size:17px; }
     .steps { gap:8px; }
   }
   @media(max-width:768px) {
     .wrap { width:calc(100% - 36px); }
     .topbar { min-height:84px; }
     .brand img { width:38px; height:38px; }
-    .brand-name { font-size:19px; }
+    .brand-name { font-size:23px; }
     .privacy-label { font-size:0; gap:0; }
     .privacy-label .icon { width:21px; height:21px; }
     .hero { display:block; padding:31px 0 25px; }
-    h1 { font-size:33px; letter-spacing:-1.4px; }
-    .desc { max-width:440px; margin-top:15px; font-size:12px; }
+    h1 { font-size:38px; letter-spacing:-1.4px; }
+    .desc { max-width:440px; margin-top:15px; font-size:16px; }
     .layout { grid-template-columns:1fr; gap:25px; }
     .workspace { padding:20px; border-radius:16px; }
-    .sidebar { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; }
+    .sidebar { display:grid; grid-template-columns:1fr; gap:0; }
     .guide { grid-row:span 2; }
     .side-section { padding:4px 0 0; }
     .limits { margin-top:18px; padding-top:14px; }
@@ -201,11 +194,11 @@
     .wrap { width:calc(100% - 28px); }
     .workspace { padding:17px; }
     .steps { gap:6px; margin-bottom:20px; padding-bottom:18px; }
-    .step { font-size:10px; gap:5px; }
-    .step-num { width:21px; height:21px; font-size:9px; }
+    .step { font-size:14px; gap:5px; flex:1; align-items:flex-start; }
+    .step-num { width:26px; height:26px; flex-shrink:0; font-size:12px; }
     .drop { padding:25px 12px 20px; }
-    .drop b { font-size:13px; }
-    .section-head p { font-size:10px; }
+    .drop b { font-size:17px; }
+    .section-head p { font-size:13px; }
     .sidebar { grid-template-columns:1fr; }
     .guide { grid-row:auto; }
     .side-section { padding:22px 3px 0; }
@@ -218,6 +211,23 @@
     .actions .primary { width:100%; }
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+
+  .local-promise { display:flex; align-items:center; gap:18px; padding:22px 26px; margin-bottom:28px;
+    background:#f1e5e7; border:1px solid #dfc3ca; border-radius:16px; }
+  .local-promise > .icon { width:40px; height:40px; color:var(--accent); }
+  .local-promise h2 { font-size:24px; line-height:1.4; letter-spacing:-.7px; color:var(--accent); }
+  .local-promise p { font-size:17px; line-height:1.7; margin-top:5px; color:#71555e; }
+  .local-pill { margin-left:auto; flex-shrink:0; padding:8px 13px; border-radius:8px;
+    background:#fffaf6; font-size:15px; font-weight:650; color:var(--accent); }
+  .privacy-note { padding:20px; margin-top:24px; border-radius:14px; border:1px solid #dfc3ca; background:#f3e8e8; }
+  .privacy-note strong { font-size:17px; align-items:flex-start; }
+  .privacy-note .icon { width:22px; height:22px; flex-shrink:0; }
+  .upload-note.local-note { color:var(--accent); font-size:16px; font-weight:600; }
+  @media(max-width:1000px) { .local-pill { display:none; } .hero { align-items:flex-start; } }
+  @media(max-width:768px) { .local-promise { padding:19px; gap:13px; } .local-promise h2 { font-size:21px; }
+    .local-promise p { font-size:16px; } .local-promise > .icon { width:32px; height:32px; }
+    .guide { grid-row:auto; } .side-section { padding-top:24px; } .privacy-note { padding:20px; }
+    .section-head { align-items:flex-start; flex-wrap:wrap; } }
 </style>
 </head>
 <body>
@@ -242,7 +252,7 @@
         <span class="brand-sub">엑셀 개인정보 가명 변환</span></span>
     </a>
     <div class="header-tools">
-      <div class="privacy-label"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>내 브라우저에서만 가명 변환</span></div>
+      <div class="privacy-label"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>파일 전송 없이 · 로컬 처리</span></div>
       <button class="help-button" id="btnHelp" aria-haspopup="dialog" aria-controls="onboarding"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>사용법</button>
     </div>
   </header>
@@ -251,6 +261,12 @@
       <div><p class="eyebrow">EXCEL PRIVACY WORKSPACE</p>
         <h1 id="page-title">엑셀 속 개인정보,<br><span>알아보기 쉬운 가명으로.</span></h1></div>
       <p class="desc">파일을 선택하고, 바꿀 열을 확인하세요.<br>여러 파일의 같은 정보는 같은 가명으로 변환되어<br class="desktop-break"> 데이터의 관계를 유지할 수 있습니다.</p>
+    </section>
+    <section class="local-promise" aria-labelledby="local-title">
+      <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+      <div><h2 id="local-title">파일은 서버로 전송되지 않습니다.</h2>
+        <p>파일 선택부터 가명 변환, ZIP 생성까지 내 기기의 브라우저에서 처리합니다.<br>파일 내용과 암호도 서버로 보내지 않습니다.</p></div>
+      <span class="local-pill">브라우저 로컬 처리</span>
     </section>
     <div class="layout">
       <section class="workspace" aria-label="엑셀 가명 변환 작업">
@@ -271,6 +287,7 @@
         </div>
         <input type="file" id="fileInput" multiple accept=".xlsx,.xls" hidden aria-label="엑셀 파일 불러오기">
         <p class="upload-note" id="upload-limits"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>파일당 최대 20MB · 작업당 최대 20개 / 100MB</p>
+        <p class="upload-note local-note"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>선택한 파일은 이 브라우저 안에서만 처리됩니다.</p>
         <p class="upload-note" id="runtimeStatus" role="status" aria-live="polite">브라우저 처리 도구를 준비하고 있습니다…</p>
         <div id="feedback" class="feedback" role="alert" hidden></div>
         <div class="empty-state" id="emptyState"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
@@ -285,13 +302,19 @@
         </div>
       </section>
       <aside class="sidebar" aria-label="사용 안내">
-        <section class="guide">
-          <div class="guide-heading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><h2>세 단계로 끝내는 가명 변환</h2></div>
-          <ol class="guide-list">
-            <li><strong>엑셀 파일 불러오기</strong><p>.xlsx, .xls 파일을 선택하세요.<br>암호가 있으면 입력을 요청합니다.</p></li>
-            <li><strong>바꿀 열 확인하기</strong><p>추천된 열을 확인하고, 마스킹된<br>미리보기로 변환 대상을 살펴보세요.</p></li>
-            <li><strong>변환 결과 내려받기</strong><p>파일별로 받거나, 여러 결과를<br>ZIP으로 한 번에 받을 수 있습니다.</p></li>
-          </ol>
+        <section class="guide visual-guide" aria-labelledby="guideTitle">
+          <div class="guide-heading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><h2>그림으로 보는 사용법</h2></div>
+          <div class="walkthrough-visual" data-walkthrough-visual aria-hidden="true"></div>
+          <div class="guide-pages" aria-label="사용법 단계 선택">
+            <button data-guide-page="0" aria-label="1단계: 파일 선택" aria-current="step">1</button>
+            <button data-guide-page="1" aria-label="2단계: 열 자동 선별">2</button>
+            <button data-guide-page="2" aria-label="3단계: 미리보기 후 확정">3</button>
+            <button data-guide-page="3" aria-label="4단계: 변환 후 다운로드">4</button>
+            <button class="guide-play" id="guidePlay" aria-pressed="false">자동 재생</button>
+          </div>
+          <h3 id="guideTitle">파일 선택</h3>
+          <p class="guide-description" id="guideDescription">.xlsx / .xls 파일을 끌어 놓거나 선택하세요.</p>
+          <p class="guide-local"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>모든 단계는 내 브라우저 안에서</p>
         </section>
         <section class="side-section"><h3>변환할 수 있는 정보</h3>
           <div class="field-tags"><span>상호명</span><span>이름</span><span>주소</span><span>전화번호</span><span>이메일</span><span>주민번호</span><span>계좌번호</span><span>금액</span></div>
@@ -309,43 +332,83 @@
   <footer class="footer"><span class="footer-brand">Privacy Filter.</span><p>이 도구는 가명 변환을 제공하며, 완전한 익명화를 보장하지 않습니다.</p></footer>
 </div>
 
+<template id="walkthroughArt">
+  <div class="walkthrough-scene" data-tour-scene="0">
+    <svg viewBox="0 0 360 280" class="workflow-art" xmlns="http://www.w3.org/2000/svg">
+      <rect class="art-window" x="19" y="26" width="322" height="226" rx="18"/>
+      <path class="art-rule" d="M19 62h322"/><circle class="art-dot" cx="38" cy="44" r="4"/><circle class="art-dot" cx="51" cy="44" r="4"/><circle class="art-dot" cx="64" cy="44" r="4"/>
+      <text class="art-brand" x="326" y="49" text-anchor="end">Privacy Filter.</text>
+      <rect class="art-drop" x="42" y="83" width="276" height="141" rx="12"/>
+      <g class="art-upload"><path d="M180 140v-31m-10 10 10-10 10 10M157 135v16h46v-16"/></g>
+      <text class="art-small" x="180" y="204" text-anchor="middle">.xlsx / .xls · 파일당 20MB</text>
+      <g class="art-drag-file"><rect class="art-paper" x="75" y="141" width="210" height="49" rx="10"/>
+        <path class="art-ink" d="M100 152h15l8 8v20h-23zM115 152v8h8M105 166h12m-12 6h12"/>
+        <text class="art-label" x="135" y="172">예시_고객목록.xlsx</text>
+      </g>
+      <g class="art-cursor"><path d="m277 181 2 30 8-9 11 2z"/><circle class="art-click" cx="282" cy="191" r="15"/></g>
+      <g class="art-local-badge"><rect x="117" y="235" width="126" height="30" rx="15"/><text x="180" y="255" text-anchor="middle">내 브라우저 안으로</text></g>
+    </svg>
+  </div>
+  <div class="walkthrough-scene" data-tour-scene="1" hidden>
+    <svg viewBox="0 0 360 280" class="workflow-art" xmlns="http://www.w3.org/2000/svg">
+      <rect class="art-window" x="19" y="26" width="322" height="226" rx="18"/>
+      <path class="art-rule" d="M19 62h322"/><circle class="art-dot" cx="38" cy="44" r="4"/><circle class="art-dot" cx="51" cy="44" r="4"/><circle class="art-dot" cx="64" cy="44" r="4"/>
+      <text class="art-brand" x="326" y="49" text-anchor="end">열 자동 선별</text>
+      <rect class="art-table" x="40" y="81" width="280" height="140" rx="10"/>
+      <path class="art-rule" d="M40 116h280M40 151h280M40 186h280M142 81v140M244 81v140"/>
+      <text class="art-muted" x="54" y="104">열 이름</text><text class="art-muted" x="155" y="104">변환 유형</text><text class="art-muted" x="258" y="104">상태</text>
+      <g class="art-column-choice"><rect class="art-highlight" x="41" y="117" width="278" height="68"/>
+        <text class="art-label" x="54" y="139">고객명</text><text class="art-label" x="155" y="139">이름</text>
+        <text class="art-label" x="54" y="174">연락처</text><text class="art-label" x="155" y="174">전화번호</text>
+      </g>
+      <text class="art-muted" x="54" y="208">메모</text><text class="art-muted" x="155" y="208">변환 안 함</text><text class="art-muted" x="259" y="208">유지</text>
+      <g class="art-recommend"><text class="art-accent" x="256" y="139">추천</text><text class="art-accent" x="256" y="174">추천</text></g>
+      <path class="art-scan" d="M47 116h266"/>
+      <g class="art-local-badge"><rect x="111" y="235" width="138" height="30" rx="15"/><text x="180" y="255" text-anchor="middle">개인정보 열을 찾아요</text></g>
+    </svg>
+  </div>
+  <div class="walkthrough-scene" data-tour-scene="2" hidden>
+    <svg viewBox="0 0 360 280" class="workflow-art" xmlns="http://www.w3.org/2000/svg">
+      <rect class="art-window" x="19" y="26" width="322" height="226" rx="18"/>
+      <path class="art-rule" d="M19 62h322"/><circle class="art-dot" cx="38" cy="44" r="4"/><circle class="art-dot" cx="51" cy="44" r="4"/><circle class="art-dot" cx="64" cy="44" r="4"/>
+      <text class="art-brand" x="326" y="49" text-anchor="end">미리보기 후 확정</text>
+      <text class="art-muted" x="45" y="94">선택한 열의 값을 가려 보여 줍니다</text>
+      <rect class="art-table" x="42" y="108" width="276" height="85" rx="12"/>
+      <text class="art-muted" x="56" y="135">고객명</text><text class="art-muted" x="56" y="172">연락처</text>
+      <g class="art-mask"><rect class="art-highlight" x="132" y="119" width="80" height="24" rx="5"/><text class="art-accent" x="148" y="136">박**</text>
+        <rect class="art-highlight" x="132" y="157" width="171" height="24" rx="5"/><text class="art-accent" x="143" y="174">010-****-****</text></g>
+      <g class="art-confirm"><rect x="116" y="205" width="128" height="35" rx="9"/><path d="m131 222 5 5 9-10"/><text x="154" y="228">변환 준비</text></g>
+      <g class="art-cursor art-confirm-cursor"><path d="m238 223 2 30 8-9 11 2z"/><circle class="art-click" cx="242" cy="228" r="15"/></g>
+    </svg>
+  </div>
+  <div class="walkthrough-scene" data-tour-scene="3" hidden>
+    <svg viewBox="0 0 360 280" class="workflow-art" xmlns="http://www.w3.org/2000/svg">
+      <rect class="art-window" x="19" y="26" width="322" height="226" rx="18"/>
+      <path class="art-rule" d="M19 62h322"/><circle class="art-dot" cx="38" cy="44" r="4"/><circle class="art-dot" cx="51" cy="44" r="4"/><circle class="art-dot" cx="64" cy="44" r="4"/>
+      <text class="art-brand" x="326" y="49" text-anchor="end">변환 후 다운로드</text>
+      <g class="art-result-files"><rect class="art-paper" x="66" y="91" width="72" height="94" rx="9" transform="rotate(-9 102 138)"/>
+        <rect class="art-paper" x="89" y="86" width="78" height="100" rx="9"/>
+        <path class="art-ink" d="M106 108h44m-44 15h44m-44 15h44m-44 15h29"/>
+        <rect class="art-highlight" x="94" y="166" width="68" height="25" rx="6"/><text class="art-accent" x="128" y="184" text-anchor="middle">XLSX</text></g>
+      <path class="art-transfer" d="M185 135h26m-8-8 8 8-8 8"/>
+      <g class="art-zip"><rect class="art-paper" x="232" y="87" width="73" height="103" rx="10"/>
+        <path class="art-zipper" d="M270 89v56"/><rect class="art-highlight" x="238" y="157" width="61" height="27" rx="6"/>
+        <text class="art-accent" x="268" y="177" text-anchor="middle">ZIP</text></g>
+      <g class="art-confirm"><rect x="94" y="207" width="172" height="34" rx="9"/><path class="art-download-arrow" d="M114 215v14m-5-5 5 5 5-5"/><text x="134" y="230">결과 다운로드</text></g>
+      <g class="art-done"><circle cx="304" cy="94" r="17"/><path d="m296 94 5 5 9-11"/></g>
+    </svg>
+  </div>
+</template>
+
 <dialog class="onboarding" id="onboarding" aria-labelledby="tourTitle" aria-describedby="tourDescription">
   <div class="tour-header">
     <div class="tour-brand"><img src="/static/logo.svg?v=burgundy" alt="" width="29" height="29"><span>처음 사용하는 분을 위한 안내</span></div>
     <button class="tour-close" data-tour-close aria-label="사용법 안내 닫기" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <div class="tour-layout">
-    <div class="tour-visual" aria-hidden="true">
-      <div class="demo-window">
-        <div class="demo-toolbar"><span class="demo-dots"><i></i><i></i><i></i></span><strong>Privacy Filter.</strong><span>예시 화면</span></div>
-        <div class="demo-scene" data-tour-scene="0">
-          <p class="demo-title">파일 불러오기</p>
-          <div class="demo-drop"><svg class="icon"><use href="#i-upload"/></svg><p>엑셀 파일을 끌어 놓으세요</p></div>
-          <div class="demo-file"><svg class="icon"><use href="#i-file"/></svg><div><strong>예시_고객목록.xlsx</strong><small>선택한 파일 · XLSX</small></div></div>
-          <div class="demo-pointer"><svg class="icon"><use href="#i-pointer"/></svg></div>
-        </div>
-        <div class="demo-scene" data-tour-scene="1" hidden>
-          <p class="demo-title">바꿀 열을 골라 주세요</p>
-          <div class="demo-sheet">
-            <div class="demo-table-row demo-table-head"><span>열 이름</span><span>변환 유형</span><span>상태</span></div>
-            <div class="demo-table-row chosen"><span>고객명</span><span class="demo-type">이름</span><span class="demo-check"><svg class="icon"><use href="#i-check"/></svg>추천</span></div>
-            <div class="demo-table-row chosen"><span>연락처</span><span class="demo-type">전화번호</span><span class="demo-check"><svg class="icon"><use href="#i-check"/></svg>추천</span></div>
-            <div class="demo-table-row"><span>메모</span><span class="demo-type">변환 안 함</span><span class="demo-no-check">유지</span></div>
-          </div>
-          <div class="demo-preview"><strong>마스킹 미리보기</strong><span>김**</span><span>010-****-****</span></div>
-        </div>
-        <div class="demo-scene" data-tour-scene="2" hidden>
-          <div class="demo-finish">
-            <div class="demo-success"><svg class="icon"><use href="#i-check"/></svg></div><h4>가명 변환이 완료되었습니다</h4>
-            <div class="demo-result"><svg class="icon"><use href="#i-file"/></svg><div><strong>고객목록_pseudonymized.xlsx</strong><small>선택한 열만 가명으로 변환</small></div></div>
-            <div class="demo-download"><svg class="icon"><use href="#i-download"/></svg>결과 다운로드</div>
-          </div>
-        </div>
-        <div class="demo-caption"><svg class="icon"><use href="#i-lock"/></svg>파일은 내 브라우저에서만 처리됩니다</div>
-      </div>
-    </div>
+    <div class="tour-visual" aria-hidden="true"><div class="walkthrough-visual" data-walkthrough-visual></div></div>
     <div class="tour-content">
-      <p class="tour-kicker" id="tourCounter">사용법 안내 · 1 / 3</p>
+      <p class="tour-kicker" id="tourCounter">사용법 안내 · 1 / 4</p>
       <div class="tour-copy" aria-live="polite" aria-atomic="true">
         <h2 id="tourTitle">엑셀 파일을 선택하세요</h2>
         <p id="tourDescription">.xlsx, .xls 파일을 끌어 놓거나 파일 선택 버튼을 누르세요. 여러 파일도 함께 불러올 수 있습니다.</p>
@@ -354,8 +417,9 @@
       <div class="tour-navigation">
         <div class="tour-pages" aria-label="안내 단계 선택">
           <button class="tour-page" data-tour-page="0" aria-label="1단계: 파일 선택" aria-current="step">1</button>
-          <button class="tour-page" data-tour-page="1" aria-label="2단계: 열 확인">2</button>
-          <button class="tour-page" data-tour-page="2" aria-label="3단계: 변환과 다운로드">3</button>
+          <button class="tour-page" data-tour-page="1" aria-label="2단계: 열 자동 선별">2</button>
+          <button class="tour-page" data-tour-page="2" aria-label="3단계: 미리보기 후 확정">3</button>
+          <button class="tour-page" data-tour-page="3" aria-label="4단계: 변환 후 다운로드">4</button>
         </div>
         <button class="tour-play" id="tourPlay" aria-pressed="false">자동 재생</button>
       </div>
@@ -364,7 +428,7 @@
         <button class="primary tour-next" id="tourNext"><span id="tourNextLabel">다음 단계</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     </div>
   </div>
-  <div class="tour-footer"><span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>파일과 암호를 서버로 보내지 않습니다</span><p>상단 ‘사용법’에서 언제든 다시 볼 수 있어요.</p></div>
+  <div class="tour-footer"><span><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>내 브라우저에서 처리 · 서버로 파일 전송 없음</span><p>상단 ‘사용법’에서 언제든 다시 볼 수 있어요.</p></div>
 </dialog>
 
 <script src="/static/local-client.js"></script>
@@ -695,6 +759,6 @@ window.addEventListener("pagehide", resetWorkspace);
 local.start().catch(e => feedback(e.message));
 render();
 </script>
-<script src="/static/onboarding.js"></script>
+<script src="/static/onboarding.js?v=visual4"></script>
 </body>
 </html>
